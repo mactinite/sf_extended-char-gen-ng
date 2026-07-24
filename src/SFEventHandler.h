@@ -183,10 +183,17 @@ namespace events
 
 		void Register()
 		{
+			// TODO(v2-ids): TESObjectLoadedEvent::GetEventSource has no V2
+			// address-library ID yet (libxse placeholder 0) — resolving it
+			// hard-aborts. Actor-loaded refresh is disabled until remapped.
+			if (RE::ID::TESObjectLoadedEvent::GetEventSource.id() == 0) {
+				logger::info("skipping ActorLoaded registration (unmapped V2 id)");
+				return;
+			}
 			Event::GetEventSource()->RegisterSink(this);
 		}
 	};
-	
+
 	class ActorReferenceSet3dEventDispatcher :
 		public RE::BSTEventSink<RE::RuntimeComponentDBFactory::ReferenceSet3d>,
 		public EventDispatcher<ActorReferenceSet3dEvent>
@@ -218,9 +225,14 @@ namespace events
 
 		void Register()
 		{
+			// TODO(v2-ids): same placeholder situation as TESObjectLoadedEvent
+			if (RE::ID::RuntimeComponentDBFactory::ReferenceSet3d::GetEventSource.id() == 0) {
+				logger::info("skipping ReferenceSet3d registration (unmapped V2 id)");
+				return;
+			}
 			Event::GetEventSource()->RegisterSink(this);
 		}
-	
+
 	};
 
 	class GameDataLoadedEventDispatcher :
@@ -293,7 +305,12 @@ namespace events
 
 		void Register()
 		{
-			Event::GetEventSource()->RegisterSink(this);
+			// TODO(v2-ids): TESObjectLoadedEvent::GetEventSource unmapped (0)
+			if (RE::ID::TESObjectLoadedEvent::GetEventSource.id() != 0) {
+				Event::GetEventSource()->RegisterSink(this);
+			} else {
+				logger::info("skipping ActorUpdated loaded-event registration (unmapped V2 id)");
+			}
 			hooks::ActorUpdateFuncHook::GetSingleton()->AddStaticListener(this);
 		}
 

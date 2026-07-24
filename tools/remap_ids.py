@@ -86,16 +86,59 @@ def parse_v5(path: Path) -> list[int]:
 
 
 ANCHOR_RE = re.compile(r"REL::ID\s+\w+\{\s*(\d+)\s*\};?\s*//\s*(\d+)")
+OLD_IDS_DIR = Path(r"D:/Modlists/starfield/tools/sf_extended_chargen/extern/CommonLibSF/include/RE")
+
+NAMESPACE_RE = re.compile(r"namespace\s+([\w:]+)")
+ENTRY_RE = re.compile(r"REL::ID\s+(\w+)\{\s*(\d+)\s*\}")
+
+
+def named_ids(path: Path) -> dict[str, int]:
+    """qualified-name -> ID from an IDs.h-style header (tracks namespace nesting)."""
+    out: dict[str, int] = {}
+    stack: list[str] = []
+    depth_at: list[int] = []
+    depth = 0
+    pending: str | None = None
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = NAMESPACE_RE.search(line)
+        if m:
+            pending = m.group(1)
+        for ch in line:
+            if ch == "{":
+                depth += 1
+                if pending is not None:
+                    stack.append(pending)
+                    depth_at.append(depth)
+                    pending = None
+            elif ch == "}":
+                if depth_at and depth_at[-1] == depth:
+                    stack.pop()
+                    depth_at.pop()
+                depth -= 1
+        for em in ENTRY_RE.finditer(line):
+            out["::".join([*stack, em.group(1)])] = int(em.group(2))
+    return out
 
 
 def anchors_from_headers(include_dir: Path) -> list[tuple[int, int]]:
-    """(oldID, newID) pairs from libxse ID header comments."""
+    """(oldID, newID) anchor pairs: explicit `// old` comments in libxse headers
+    PLUS a qualified-name join between the old CommonLibSF IDs.h and libxse's
+    (functions only — RTTI/vtables are data-section and shift differently)."""
     pairs = set()
     for h in include_dir.rglob("*.h"):
         for m in ANCHOR_RE.finditer(h.read_text(encoding="utf-8", errors="replace")):
             new, old = int(m.group(1)), int(m.group(2))
             if new:  # 0 = placeholder, not remapped upstream
                 pairs.add((old, new))
+    old_named = named_ids(OLD_IDS_DIR / "IDs.h")
+    new_named = named_ids(include_dir / "RE/IDs.h")
+    joined = 0
+    for name, old_id in old_named.items():
+        new_id = new_named.get(name)
+        if new_id:
+            pairs.add((old_id, new_id))
+            joined += 1
+    print(f"name-join added {joined} anchor pairs")
     return sorted(pairs)
 
 
