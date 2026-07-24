@@ -118,6 +118,6 @@ using namespace std::literals;
 
 #define DLLEXPORT extern "C" [[maybe_unused]] __declspec(dllexport)
 
-#define MOD_NAME "Extended Chargen"
-#define AUTHOR_NAME "Deveris256"
+#define MOD_NAME "CharGenExtended"
+#define AUTHOR_NAME "mactinite"
 #define GAME_VERSION BC_MAKE_VERSION(1, 16, 244)

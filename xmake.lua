@@ -2,8 +2,8 @@
 includes("lib/commonlibsf")
 
 -- set project constants
-set_project("ExtendedChargen")
-set_version("1.2.0")
+set_project("CharGenExtended")
+set_version("2.0.0")
 set_license("GPL-3.0")
 set_languages("c++23")
 
@@ -16,11 +16,11 @@ add_requires("nlohmann_json", "microsoft-detours")
 add_requires("spdlog v1.16.0", { configs = { header_only = false, wchar = true, std_format = true } })
 
 -- define targets
-target("ExtendedChargen")
+target("CharGenExtended")
     add_rules("commonlibsf.plugin", {
-        name = "ExtendedChargen",
-        author = "Deveris256 (1.16+ fork by mactinite)",
-        description = "Extended character generation: body/face morph sliders, AVM tints and presets via BetterConsole"
+        name = "CharGenExtended",
+        author = "mactinite (based on ExtendedChargen by Deveris256)",
+        description = "Next-generation character creation: custom morph sliders, AVM tints, presets and in-game chargen integration"
     })
 
     add_defines("NOMINMAX")

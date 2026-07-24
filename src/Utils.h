@@ -23,7 +23,7 @@ namespace utils
 
 	inline constexpr std::string_view GetPluginName()
 	{
-		return "ExtendedChargen";
+		return "CharGenExtended";
 	};
 
 	// Return only the folder path

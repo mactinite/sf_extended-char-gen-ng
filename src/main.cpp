@@ -88,7 +88,7 @@ namespace utils {
 	}
 }
 
-namespace ExtendedChargen
+namespace CharGenExtended
 {
 	static void ECDrawCallback(void* imgui_context)
 	{
@@ -575,13 +575,13 @@ namespace ExtendedChargen
 
 static int OnBetterConsoleLoad(const struct better_api_t* BetterAPI)
 {
-	RegistrationHandle ec_mod_handle = BetterAPI->Callback->RegisterMod("Extended Chargen");
+	RegistrationHandle ec_mod_handle = BetterAPI->Callback->RegisterMod("CharGenExtended");
 
 	// Registering any callback is optional, but you will probably want
 	// to at least register the draw callback to show a mod menu
-	BetterAPI->Callback->RegisterDrawCallback(ec_mod_handle, &ExtendedChargen::ECDrawCallback);
+	BetterAPI->Callback->RegisterDrawCallback(ec_mod_handle, &CharGenExtended::ECDrawCallback);
 
-	LogHandle = BetterAPI->LogBuffer->Create("Extended Chargen Log", NULL);
+	LogHandle = BetterAPI->LogBuffer->Create("CharGenExtended Log", NULL);
 
 	API = BetterAPI;
 
@@ -595,7 +595,7 @@ DLLEXPORT bool SFSEAPI SFSEPlugin_Load(const SFSE::LoadInterface* a_sfse)
 	//#ifndef NDEBUG
 	//	MessageBoxA(NULL, "EXTENDED CHARGEN LOADED. SORRY FOR THE INTERRUPTION...", Plugin::NAME.data(), NULL);
 	//#endif
-	logger::info("Extended Chargen loaded.");
+	logger::info("CharGenExtended loaded.");
 
 	SFSE::Init(a_sfse, false);
 	SFSE::GetMessagingInterface()->RegisterListener(MessageCallback);

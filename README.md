@@ -1,25 +1,37 @@
-# ExtendedChargen (1.16+ fork)
+# CharGenExtended
 
-SFSE plugin for **Starfield 1.16.244 and later**: a live character-appearance
-editor rendered as a [BetterConsole](https://www.nexusmods.com/starfield/mods/3683)
-overlay — morph sliders (including the body weight triangle and custom
-named body morphs), facebones, AVM tints (eye/hair/skin), headparts, and
-JSON presets.
+Next-generation character creation for **Starfield 1.16.244+**. An SFSE
+plugin aiming to be a full replacement for CharGenMenu + ExtendedChargen:
+custom morph sliders, AVM tints, headparts, JSON presets — and, eventually,
+those custom sliders integrated directly into the vanilla in-game character
+creation screen.
 
-This is a maintained fork of
-[deveris256/sf_extended_chargen](https://github.com/deveris256/sf_extended_chargen),
-ported to the actively developed [libxse CommonLibSF](https://github.com/libxse/commonlibsf).
-The original supported game ≤ 1.14.74 and stopped loading when the
-1.15.216 update regenerated the SFSE Address Library (V2, new ID space).
-This fork:
+This project continues from the
+[ExtendedChargen 1.16+ fork](https://github.com/mactinite/sf_extended-char-gen-xse)
+(itself a port of
+[deveris256/sf_extended_chargen](https://github.com/deveris256/sf_extended_chargen)
+to the maintained [libxse CommonLibSF](https://github.com/libxse/commonlibsf)).
+The fork stays as-is as a stable port; new feature work happens here.
 
-- declares **Address Library V2** version independence — it loads on any game
-  version the installed Address Library covers, including future patches,
-  instead of hardcoding a runtime whitelist
-- builds against current [libxse/commonlibsf](https://github.com/libxse/commonlibsf)
-  headers (1.16.244 struct layouts)
-- drops the TBB runtime dependency (the original's `tbb12.dll` import fails
-  inside the game process) — the plugin has **no bundled runtime DLLs**
+## Roadmap
+
+- [ ] **Revamped UI** — restructure the BetterConsole overlay editor
+- [ ] **More features** — expanded slider/config system beyond the original
+  ExtendedChargen feature set
+- [ ] **In-game chargen integration** — surface custom sliders inside the
+  vanilla character creation menu, replacing CharGenMenu
+- [ ] restore console-selected NPC targeting and actor-refresh events
+  (V2 Address Library IDs pending, marked `TODO(v2-ids)` in source)
+
+## Current state
+
+Feature parity with the ExtendedChargen 1.16+ fork: a live
+character-appearance editor rendered as a
+[BetterConsole](https://www.nexusmods.com/starfield/mods/3683) overlay —
+morph sliders (including the body weight triangle and custom named body
+morphs), facebones, AVM tints (eye/hair/skin), headparts, and JSON presets.
+Declares Address Library V2 version independence, so it loads on any game
+version the installed Address Library covers.
 
 ## Runtime requirements
 
@@ -29,22 +41,9 @@ This fork:
 - [BetterConsole](https://www.nexusmods.com/starfield/mods/3683) — hosts the
   overlay UI (open with the console key / F1)
 
-Install like any SFSE plugin: `Data\SFSE\Plugins\ExtendedChargen.dll`
+Install like any SFSE plugin: `Data\SFSE\Plugins\CharGenExtended.dll`
 (mod-manager friendly). Custom slider configs and presets live next to the
 DLL under `Chargen\` and `Presets\`.
-
-## Current limitations (work in progress)
-
-The V2 Address Library regenerated every function ID; a few functions the
-original used have no known V2 ID yet. They are cleanly disabled (marked
-`TODO(v2-ids)` in the source) rather than guessed:
-
-- **console-selected NPC targeting** — the editor currently targets the
-  player only
-- **actor-loaded / set3d auto-refresh events** and the **actor-update hook**
-
-`tools/remap_ids.py` is the in-progress V1→V2 ID remapping tool (parses both
-versionlib bin formats, mines anchor pairs from libxse's headers).
 
 ## Building
 
@@ -54,13 +53,13 @@ Requirements:
 - Visual Studio 2022 with the Desktop C++ workload (C++23; MSVC or Clang-CL)
 
 ```bat
-git clone --recurse-submodules <this repo>
-cd sf_extended_chargen_ng
+git clone --recurse-submodules https://github.com/mactinite/CharGenExtended
+cd CharGenExtended
 xmake f -m releasedbg -y
 xmake -y
 ```
 
-Output: `build\windows\x64\releasedbg\ExtendedChargen.dll`.
+Output: `build\windows\x64\releasedbg\CharGenExtended.dll`.
 
 Dependencies are pulled automatically by xmake/xrepo:
 
@@ -76,9 +75,9 @@ Dependencies are pulled automatically by xmake/xrepo:
 ## Credits
 
 - **[Deveris256](https://github.com/deveris256)** — the original ExtendedChargen;
-  all core features are theirs
+  the core editor features originate there
 - **[libxse](https://github.com/libxse)** — the maintained CommonLibSF /
-  commonlib-shared this fork builds on
+  commonlib-shared this plugin builds on
 - **[SomeCrazyGuy](https://github.com/SomeCrazyGuy)** — BetterConsole and the
   betterapi plugin API
 - **[ianpatt](https://github.com/ianpatt)** — SFSE
