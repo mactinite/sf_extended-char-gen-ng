@@ -299,51 +299,56 @@ namespace events
 
 		size_t NumWatching()
 		{
+			std::shared_lock lock(m_actor_updated_mutex);
 			return m_actor_updated.size();
 		}
 
 	protected:
+		// plain map + shared_mutex instead of tbb::concurrent_hash_map — the
+		// only TBB use in the plugin, and shipping tbb12.dll into the game's
+		// DLL search path is not worth one map (LoadLibrary error 0x7E)
 		void WatchInstance(RE::Actor* a_actor)
 		{
-			m_actor_updated.insert({ a_actor, false });
+			std::unique_lock lock(m_actor_updated_mutex);
+			m_actor_updated.emplace(a_actor, false);
 		}
 
 		void UnwatchInstance(RE::Actor* a_actor)
 		{
+			std::unique_lock lock(m_actor_updated_mutex);
 			m_actor_updated.erase(a_actor);
 		}
 
 		bool _find(RE::Actor* a_actor) // Don't do anything if the element doesn't exist
 		{
-			tbb::concurrent_hash_map<RE::Actor*, bool>::const_accessor acc;
-			return m_actor_updated.find(acc, a_actor);
+			std::shared_lock lock(m_actor_updated_mutex);
+			return m_actor_updated.contains(a_actor);
 		}
 
-		bool _get(RE::Actor* a_actor) 
+		bool _get(RE::Actor* a_actor)
 		{
-			tbb::concurrent_hash_map<RE::Actor*, bool>::const_accessor acc;
-			if (m_actor_updated.find(acc, a_actor)) {
-				return acc->second;
-			}
-			return false;
+			std::shared_lock lock(m_actor_updated_mutex);
+			auto it = m_actor_updated.find(a_actor);
+			return it != m_actor_updated.end() ? it->second : false;
 		}
 
 		void _try_update(RE::Actor* a_actor, bool a_updated) // Don't do anything if the element doesn't exist
 		{
-			tbb::concurrent_hash_map<RE::Actor*, bool>::accessor acc;
-			if (m_actor_updated.find(acc, a_actor)) {
-				acc->second = a_updated;
+			std::unique_lock lock(m_actor_updated_mutex);
+			auto it = m_actor_updated.find(a_actor);
+			if (it != m_actor_updated.end()) {
+				it->second = a_updated;
 			}
 		}
 
 		void _insert_or_allocate(RE::Actor* a_actor, bool a_updated) // Insert if not exist, otherwise update
 		{
-			tbb::concurrent_hash_map<RE::Actor*, bool>::accessor acc;
-			m_actor_updated.insert(acc, a_actor);
-			acc->second = a_updated;
+			std::unique_lock lock(m_actor_updated_mutex);
+			m_actor_updated[a_actor] = a_updated;
 		}
 
-		tbb::concurrent_hash_map<RE::Actor*, bool> m_actor_updated;
+		std::unordered_map<RE::Actor*, bool> m_actor_updated;
+		mutable std::shared_mutex            m_actor_updated_mutex;
 	};
 
 	inline void RegisterHandlers()

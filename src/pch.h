@@ -105,7 +105,7 @@
 #include <ShlObj_core.h>
 
 // TBB
-#include <tbb/tbb.h>
+// tbb removed - std::unordered_map + shared_mutex instead
 
 // Expression Tookkit (MIT License)
 //#include "exprtk.hpp"

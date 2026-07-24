@@ -1,4 +1,16 @@
-﻿[0m[32;1m[ 13%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg src\main.cpp[0m
-[0m[32;1m[ 17%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg src\Utils.cpp[0m
+﻿[0m[32;1m[  4%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg build\.gens\ExtendedChargen\windows\x64\releasedbg\src\PCH.h[0m
+[0m[32;1m[ 75%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg src\HookManager.cpp[0m
+[0m[32;1m[ 75%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg src\LogWrapper.cpp[0m
+[0m[32;1m[ 75%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg src\main.cpp[0m
+[0m[32;1m[ 75%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg src\PCH.cpp[0m
+[0m[32;1m[ 75%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg src\PresetsUtils.cpp[0m
+[0m[32;1m[ 75%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg src\UIUtils.cpp[0m
+[0m[32;1m[ 75%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg src\Utils.cpp[0m
+[0m[32;1m[ 75%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg build\.gens\ExtendedChargen\windows\x64\releasedbg\commonlibsf-plugin.cpp[0m
+[0m[32;1m[ 75%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg src\ChargenUtils.cpp[0m
+[0m[32;1m[ 75%]:[0m [36;1m<ExtendedChargen>[0m compiling.releasedbg build\.gens\ExtendedChargen\windows\x64\releasedbg\commonlib-plugin.rc[0m
+[0m[33;1msrc\HookManager.cpp(5,28): warning C4114: same type qualifier used more than once
+	const ActorUpdateFuncHook const* g_actorUpdateFuncHook{ ActorUpdateFuncHook::GetSingleton() };
+	                          ^[0m
 [0m[32;1m[ 90%]:[0m [36;1m<ExtendedChargen>[0m [36;1mlinking.releasedbg ExtendedChargen.dll[0m
-[0m[32;1m[100%]:[0m [32;1mbuild ok, spent 3.11s[0m
+[0m[32;1m[100%]:[0m [32;1mbuild ok, spent 11.656s[0m

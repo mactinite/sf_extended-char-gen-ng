@@ -12,7 +12,7 @@ add_rules("mode.debug", "mode.releasedbg")
 add_rules("plugin.vsxmake.autoupdate")
 
 -- third-party packages (clipboardxx + betterapi are vendored headers in src/)
-add_requires("nlohmann_json", "tbb", "microsoft-detours")
+add_requires("nlohmann_json", "microsoft-detours")
 add_requires("spdlog v1.16.0", { configs = { header_only = false, wchar = true, std_format = true } })
 
 -- define targets
@@ -24,7 +24,7 @@ target("ExtendedChargen")
     })
 
     add_defines("NOMINMAX")
-    add_packages("nlohmann_json", "spdlog", "tbb", "microsoft-detours")
+    add_packages("nlohmann_json", "spdlog", "microsoft-detours")
 
     -- add src files
     add_files("src/**.cpp")
