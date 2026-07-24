@@ -71,7 +71,7 @@ Dependencies are pulled automatically by xmake/xrepo:
 | [spdlog](https://github.com/gabime/spdlog) | xrepo, pinned **v1.16.0** (std_format, wchar) | must match commonlib-shared's pin |
 | [Microsoft Detours](https://github.com/microsoft/Detours) | xrepo (`microsoft-detours`) | function hooking |
 | [betterapi.h](https://github.com/SomeCrazyGuy/Starfield-Console-Replacer) | vendored in `src/` | BetterConsole plugin API |
-| [clipboardxx](https://github.com/arian-dashti/clipboard-xx) | vendored in `src/` (+ `src/detail/`) | clipboard support |
+| [clipboardxx](https://github.com/Arian8j2/ClipboardXX) | vendored in `src/` (+ `src/detail/`) | clipboard support |
 
 ## Credits
 
