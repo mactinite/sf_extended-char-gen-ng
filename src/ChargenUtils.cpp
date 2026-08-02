@@ -1,4 +1,5 @@
 #include "ChargenUtils.h"
+#include "LogWrapper.h"
 
 //
 // Getters of NPC/Actor data
@@ -96,15 +97,11 @@ RE::BSTHashMap<RE::BSFixedStringCS, float>* chargen::availableShapeBlends(RE::TE
 	return nullptr;
 }
 
-std::vector<std::pair<std::string, float*>>* chargen::availableMorphWeight(RE::TESNPC* npc)
+std::array<std::pair<const char*, float*>, 3> chargen::availableMorphWeight(RE::TESNPC* npc)
 {
-	std::vector<std::pair<std::string, float*>>* weight = new std::vector<std::pair<std::string, float*>>();
-
-	weight->push_back(std::pair("Heavy", &npc->morphWeight.fat));
-	weight->push_back(std::pair("Thin", &npc->morphWeight.thin));
-	weight->push_back(std::pair("Muscular", &npc->morphWeight.muscular));
-
-	return weight;
+	return { { { "Heavy", &npc->morphWeight.fat },
+		       { "Thin", &npc->morphWeight.thin },
+		       { "Muscular", &npc->morphWeight.muscular } } };
 }
 
 //
@@ -132,29 +129,49 @@ std::string chargen::getStringTypeFromAVM(RE::AVMData::Type type)
 // Updating data
 //
 
+namespace
+{
+	// One in-flight engine update at a time. The flag must ALWAYS reset even
+	// if the engine call throws — a wedged flag silently disables every
+	// slider for the rest of the session. (The old ...Fully variant also
+	// never SET the flag, making its guard dead.)
+	std::atomic<bool> g_updateQueued = false;
+
+	template <class Fn>
+	void queueGuardedUpdate(Fn&& engineCall)
+	{
+		bool expected = false;
+		if (!g_updateQueued.compare_exchange_strong(expected, true))
+			return;
+
+		SFSE::GetTaskInterface()->AddTask([call = std::forward<Fn>(engineCall)] {
+			struct Reset
+			{
+				~Reset() { g_updateQueued.store(false); }
+			} reset;
+			try {
+				call();
+			} catch (const std::exception& e) {
+				logger::info("appearance update failed: {}", e.what());
+			} catch (...) {
+				logger::info("appearance update failed (unknown exception)");
+			}
+		});
+	}
+}
+
 void chargen::updateActorAppearance(RE::Actor* actor)
 {
-	static std::atomic<bool> updateQueued = false;
-	if (updateQueued.load())
-		return;
-
-	updateQueued = true;
-	SFSE::GetTaskInterface()->AddTask([actorSmartPtr = RE::NiPointer<RE::Actor>(actor)] {
+	queueGuardedUpdate([actorSmartPtr = RE::NiPointer<RE::Actor>(actor)] {
 		actorSmartPtr->UpdateChargenAppearance();
-		updateQueued = false;
 	});
 }
 
 void chargen::updateActorAppearanceFully(RE::Actor* actor, bool updateBody, bool raceChange)
 {
-	static std::atomic<bool> updateQueued = false;
-	if (updateQueued.load())
-		return;
-
-	SFSE::GetTaskInterface()->AddTask(
-		[actorSmartPtr = RE::NiPointer<RE::Actor>(actor), updateBody, raceChange]() {
+	queueGuardedUpdate(
+		[actorSmartPtr = RE::NiPointer<RE::Actor>(actor), updateBody, raceChange] {
 			actorSmartPtr->UpdateAppearance(updateBody, 0u, raceChange);
-			updateQueued = false;
 		});
 }
 

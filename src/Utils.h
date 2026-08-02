@@ -29,9 +29,13 @@ namespace utils
 	// Return only the folder path
 	std::string GetPluginFolder();
 
+	// <gameRoot>\Data — the anchor loose game assets resolve against
+	// (MO2's VFS overlays enabled mods here)
+	std::string GetGameDataFolder();
+
 	std::string GetPluginIniFile();
 
-	std::string_view GetPluginLogFile();
+	std::string GetPluginLogFile();
 
 	std::string GetCurrentTimeString(std::string fmt = "%d.%m.%Y %H:%M:%S");
 
@@ -65,5 +69,13 @@ namespace utils
 
 	bool caseInsensitiveCompare(const std::string& str, const char* cstr);
 
-	std::vector<nlohmann::json> getJsonConfigs(std::string subfolderName);
+	// One parsed config file; fileName keeps tab labels/IDs stable and unique
+	// even when configs share a "Name" or fail to parse.
+	struct NamedJson
+	{
+		std::string    fileName;
+		nlohmann::json data;
+	};
+
+	std::vector<NamedJson> getJsonConfigs(const std::string& subfolderName);
 }

@@ -1,9 +1,10 @@
 #include "Utils.h"
+#include "LogWrapper.h"
 
 std::string utils::GetPluginFolder()
 {
 	char    path[MAX_PATH];
-	HMODULE hModule = nullptr;  // nullptr == current DLL
+	HMODULE hModule = nullptr;  // nullptr == the game EXECUTABLE, not this DLL
 
 	GetModuleFileNameA(hModule, path, MAX_PATH);
 
@@ -14,15 +15,27 @@ std::string utils::GetPluginFolder()
 	return folder;
 }
 
+std::string utils::GetGameDataFolder()
+{
+	char path[MAX_PATH];
+	GetModuleFileNameA(nullptr, path, MAX_PATH);  // game executable path
+
+	std::string fullPath = path;
+	size_t      lastSlash = fullPath.find_last_of("\\/");
+	return fullPath.substr(0, lastSlash) + "\\Data";
+}
+
 std::string utils::GetPluginIniFile()
 {
 	std::string iniFile = utils::GetPluginFolder() + std::format("\\{}.ini", GetPluginName());
 	return iniFile;
 }
 
-std::string_view utils::GetPluginLogFile()
+std::string utils::GetPluginLogFile()
 {
-	return std::format("{}/{}.log", GetPluginFolder(), GetPluginName()).c_str();
+	// returned by value — the previous string_view of a temporary only worked
+	// because the consumer copied it during static init
+	return std::format("{}/{}.log", GetPluginFolder(), GetPluginName());
 }
 
 std::string utils::GetCurrentTimeString(std::string fmt)
@@ -116,31 +129,40 @@ bool utils::caseInsensitiveCompare(const std::string& str, const char* cstr)
 	return true;
 }
 
-std::vector<nlohmann::json> utils::getJsonConfigs(std::string subfolderName)
+std::vector<utils::NamedJson> utils::getJsonConfigs(const std::string& subfolderName)
 {
-	auto plugin_folder = utils::GetPluginFolder();
-	auto chargen_configs = plugin_folder + "\\" + subfolderName + "\\";
+	// read-only scan: never create directories here — under MO2 that would
+	// materialize empty folders in overwrite on every run
+	const auto configDir = std::filesystem::path(utils::GetPluginFolder()) / subfolderName;
 
-	std::vector<nlohmann::json> configs;
+	std::vector<NamedJson> configs;
 
-	if (!std::filesystem::exists(chargen_configs)) {
-		std::filesystem::create_directories(chargen_configs);
+	std::error_code ec;
+	if (!std::filesystem::is_directory(configDir, ec)) {
+		return configs;
 	}
 
-	for (const auto& entry : std::filesystem::directory_iterator(chargen_configs)) {
-		std::ifstream ifs(entry.path());
-		std::string   path = entry.path().string();
+	for (const auto& entry : std::filesystem::directory_iterator(configDir, ec)) {
+		if (!entry.is_regular_file(ec)) {
+			continue;
+		}
+		std::string ext = entry.path().extension().string();
+		if (!caseInsensitiveCompare(ext, ".json")) {
+			continue;
+		}
+		std::string fileName = entry.path().filename().string();
 		try {
-			nlohmann::json chargen_data = nlohmann::json::parse(ifs);
-			configs.push_back(chargen_data);
-
-		} catch (nlohmann::json::parse_error& ex) {
-			nlohmann::json dummy_data;
-			dummy_data["Name"] = path.substr(path.find_last_of("/\\") + 1) + " PARSING ERROR";
-
-			configs.push_back(dummy_data);
+			std::ifstream ifs(entry.path());
+			configs.push_back({ fileName, nlohmann::json::parse(ifs) });
+		} catch (const std::exception& e) {
+			logger::info("config {} failed to load: {}", fileName, e.what());
+			nlohmann::json dummy;
+			dummy["Name"] = fileName + " PARSING ERROR";
+			configs.push_back({ fileName, std::move(dummy) });
 		}
 	}
 
+	std::sort(configs.begin(), configs.end(),
+		[](const NamedJson& a, const NamedJson& b) { return a.fileName < b.fileName; });
 	return configs;
 }

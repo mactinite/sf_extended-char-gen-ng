@@ -28,8 +28,8 @@ namespace chargen
 	// Available morphs (Also shows custom morphs here)
 	RE::BSTHashMap<RE::BSFixedStringCS, float>* availableShapeBlends(RE::TESNPC* npc);
 
-	// Available weight (Heavy, Thin, Muscular)
-	std::vector<std::pair<std::string, float*>>* availableMorphWeight(RE::TESNPC* npc);
+	// Available weight (Heavy, Thin, Muscular) — by value, no ownership games
+	std::array<std::pair<const char*, float*>, 3> availableMorphWeight(RE::TESNPC* npc);
 
 	// Gets performance morphs
 	float* getPerformanceMorphs(RE::Actor* actor);
